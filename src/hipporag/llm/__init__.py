@@ -3,11 +3,9 @@ import os
 from ..utils.logging_utils import get_logger
 from ..utils.config_utils import BaseConfig
 
-from .openai_gpt import CacheOpenAI
-from .base import BaseLLM
-from .bedrock_llm import BedrockLLM
-from .transformers_llm import TransformersLLM
 
+from .base import BaseLLM
+from .litellm import LiteLLM
 
 logger = get_logger(__name__)
 
@@ -17,10 +15,16 @@ def _get_llm_class(config: BaseConfig):
         os.environ['OPENAI_API_KEY'] = 'sk-'
 
     if config.llm_name.startswith('bedrock'):
+        from .bedrock_llm import BedrockLLM
         return BedrockLLM(config)
     
+    if config.llm_name.startswith('litellm:'):
+        return LiteLLM.from_experiment_config(config)
+    
     if config.llm_name.startswith('Transformers/'):
+        from .transformers_llm import TransformersLLM
         return TransformersLLM(config)
     
+    from .openai_gpt import CacheOpenAI
     return CacheOpenAI.from_experiment_config(config)
     
