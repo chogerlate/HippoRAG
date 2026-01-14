@@ -1,6 +1,6 @@
 import setuptools
 
-with open("README.md", "r") as f:
+with open("README.md", "r", encoding="utf-8") as f:
     long_description = f.read()
 
 setuptools.setup(
@@ -16,19 +16,28 @@ setuptools.setup(
     packages=setuptools.find_packages("src"),
     python_requires=">=3.10",
     install_requires=[
-        "torch==2.5.1",
-        "transformers==4.45.2",
-        "vllm==0.6.6.post1",
-        "openai==1.91.1",
-        "litellm==1.73.1",
-        "gritlm==1.0.2",
+        "openai>=1.91.1",
+        "litellm>=1.73.1",
         "networkx==3.4.2",
         "python_igraph==0.11.8",
         "tiktoken==0.7.0",
         "pydantic==2.10.4",
         "tenacity==8.5.0",
-        "einops", # No version specified
-        "tqdm", # No version specified
-        "boto3", # No version specified
-    ]
+        "numpy",
+        "scipy",
+        "tqdm",
+        "einops",
+        "boto3",
+        "nest_asyncio",
+    ],
+    extras_require={
+        "local": [
+            "torch==2.5.1",
+            "transformers==4.45.2",
+        ],
+        "server": [
+            "vllm==0.6.6.post1",
+            "gritlm==1.0.2",
+        ],
+    },
 )

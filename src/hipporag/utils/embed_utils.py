@@ -1,5 +1,8 @@
 from typing import List
-import torch
+try:
+    import torch
+except ImportError:
+    torch = None
 from tqdm import tqdm
 
 
@@ -17,6 +20,9 @@ def retrieve_knn(query_ids: List[str], key_ids: List[str], query_vecs, key_vecs,
     Returns:
 
     """
+    if torch is None:
+        raise ImportError("torch is required for retrieve_knn but is not installed.")
+        
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     if len(key_vecs) == 0: return {}

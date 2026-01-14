@@ -2,9 +2,12 @@ from copy import deepcopy
 from typing import List, Optional
 
 import numpy as np
-import torch
+try:
+    import torch
+except ImportError:
+    torch = None
+
 from tqdm import tqdm
-from transformers import AutoModel
 from openai import OpenAI
 from openai import AzureOpenAI
 
@@ -108,7 +111,7 @@ class OpenAIEmbeddingModel(BaseEmbeddingModel):
             pbar.close()
             results = np.concatenate(results)
 
-        if isinstance(results, torch.Tensor):
+        if torch is not None and isinstance(results, torch.Tensor):
             results = results.cpu()
             results = results.numpy()
         if self.embedding_config.norm:

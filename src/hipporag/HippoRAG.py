@@ -7,7 +7,7 @@ from typing import Union, Optional, List, Set, Dict, Any, Tuple, Literal
 import numpy as np
 import importlib
 from collections import defaultdict
-from transformers import HfArgumentParser
+# from transformers import HfArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 from tqdm import tqdm
 from igraph import Graph
@@ -122,7 +122,10 @@ class HippoRAG:
             logger.info(f"Creating working directory: {self.working_dir}")
             os.makedirs(self.working_dir, exist_ok=True)
 
-        self.llm_model: BaseLLM = _get_llm_class(self.global_config)
+        if isinstance(llm_model_name, BaseLLM):
+            self.llm_model = llm_model_name
+        else:
+            self.llm_model: BaseLLM = _get_llm_class(self.global_config)
 
         if self.global_config.openie_mode == 'online':
             self.openie = OpenIE(llm_model=self.llm_model)
@@ -138,9 +141,12 @@ class HippoRAG:
         if self.global_config.openie_mode == 'offline':
             self.embedding_model = None
         else:
-            self.embedding_model: BaseEmbeddingModel = _get_embedding_model_class(
-                embedding_model_name=self.global_config.embedding_model_name)(global_config=self.global_config,
-                                                                              embedding_model_name=self.global_config.embedding_model_name)
+            if isinstance(embedding_model_name, BaseEmbeddingModel):
+                self.embedding_model = embedding_model_name
+            else:
+                self.embedding_model: BaseEmbeddingModel = _get_embedding_model_class(
+                    embedding_model_name=self.global_config.embedding_model_name)(global_config=self.global_config,
+                                                                                  embedding_model_name=self.global_config.embedding_model_name)
         self.chunk_embedding_store = EmbeddingStore(self.embedding_model,
                                                     os.path.join(self.working_dir, "chunk_embeddings"),
                                                     self.global_config.embedding_batch_size, 'chunk')

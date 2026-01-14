@@ -108,7 +108,12 @@ from filelock import FileLock
 import sqlite3
 import hashlib
 import os
-import torch
+
+try:
+    import torch
+except ImportError:
+    torch = None
+
 def make_cache_embed(encode_func, cache_file_name, device):
     def wrapper(**kwargs):
         # FOCUS_KEYS = ["instruction", "prompts", "max_length"]
@@ -167,7 +172,7 @@ def make_cache_embed(encode_func, cache_file_name, device):
                         hash_str = hash_strs[i]
                         emb = embeddings[i]
                         # Convert torch tensor to numpy bytes if necessary.
-                        if isinstance(emb, torch.Tensor):
+                        if torch is not None and isinstance(emb, torch.Tensor):
                             emb_bytes = emb.cpu().numpy().tobytes()
                         else:
                             emb_bytes = emb.tobytes()
@@ -175,14 +180,16 @@ def make_cache_embed(encode_func, cache_file_name, device):
                     conn.commit()
 
         # Convert all embeddings to torch tensors if they're not already
-        final_embeddings = [
-            emb if isinstance(emb, torch.Tensor) else torch.Tensor(emb.copy())
-            for emb in embeddings
-        ]
-
-        final_embeddings = [emb.to(device) for emb in final_embeddings]
-        # Return a 2D tensor where each row is an embedding.
-        return torch.stack(final_embeddings)
+        if torch is not None:
+            final_embeddings = [
+                emb if isinstance(emb, torch.Tensor) else torch.Tensor(emb.copy())
+                for emb in embeddings
+            ]
+            final_embeddings = [emb.to(device) for emb in final_embeddings]
+            # Return a 2D tensor where each row is an embedding.
+            return torch.stack(final_embeddings)
+        else:
+            return np.array(embeddings)
 
     return wrapper
     
